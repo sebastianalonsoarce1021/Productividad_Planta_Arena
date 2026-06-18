@@ -16,6 +16,7 @@
 <link id="manifest-link" rel="manifest">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#f8fafc;--card:#fff;--border:#e2e8f0;--text:#0f172a;--muted:#64748b;--blue:#1d4ed8;--blue2:#3b82f6;--orange:#f97316;--yellow:#eab308;--green:#16a34a;--red:#dc2626;--purple:#7c3aed;--teal:#0891b2}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -134,6 +135,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(
     <div class="hdr-right">
       <span id="userLbl">—</span>
       <button class="btn-sm" id="btnInstall" style="display:none" onclick="installPWA()">⬇ Instalar app</button>
+      <button class="btn-sm" onclick="triggerUpload()" style="background:rgba(255,255,255,.3)">⬆ Actualizar datos</button>
       <button class="btn-sm" onclick="doLogout()">Cerrar sesión</button>
     </div>
   </div>
@@ -485,5 +487,25 @@ function installPWA() {
   deferredPrompt.userChoice.then(() => { deferredPrompt = null; document.getElementById('btnInstall').style.display='none'; });
 }
 </script>
+
+<input type="file" id="xlsxInput" accept=".xlsx,.xls" style="display:none" onchange="handleFile(event)">
+
+<!-- Upload Modal -->
+<div id="uploadModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:12px;padding:28px 32px;width:420px;max-width:90vw">
+    <h3 style="font-size:.95rem;font-weight:700;margin-bottom:6px">⬆ Actualizar datos</h3>
+    <p style="font-size:.8rem;color:#64748b;margin-bottom:18px">Selecciona el archivo Excel de Planta Arena para sincronizar con la base de datos.</p>
+    <div id="uploadStatus" style="font-size:.82rem;color:#64748b;margin-bottom:14px;min-height:40px;background:#f8fafc;border-radius:6px;padding:10px 12px;display:none"></div>
+    <div id="uploadProgress" style="display:none;margin-bottom:14px">
+      <div style="background:#e2e8f0;border-radius:4px;height:6px">
+        <div id="progressBar" style="background:#1d4ed8;height:6px;border-radius:4px;width:0%;transition:width .3s"></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button onclick="closeUpload()" style="padding:7px 16px;border:1px solid #e2e8f0;border-radius:6px;background:#fff;font-size:.82rem;cursor:pointer">Cerrar</button>
+      <button id="btnSelectFile" onclick="triggerUpload()" style="padding:7px 16px;background:#1d4ed8;color:#fff;border:none;border-radius:6px;font-size:.82rem;font-weight:600;cursor:pointer">Seleccionar archivo</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
